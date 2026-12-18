@@ -1,0 +1,17 @@
+{
+  "mode": "pick",
+  "counter": 1,
+  "slots": [
+    {
+      "slot": 1,
+      "label": "REX GLORY",
+      "version": 1,
+      "entry": "REX VIP OB56\/main.py",
+      "notes": "REX PAPA",
+      "file": "app-slot1-v1.zip",
+      "sha256": "3eb63dda28ba5c580a6f3832c1a8ec4f08aee0fd5eb56bcc2be1e66427e222a0",
+      "size": 155844,
+      "published": "2026-12-18 22:12"
+    }
+  ]
+}
