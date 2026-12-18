@@ -1,0 +1,48 @@
+name: Build APK from ZIP
+on:
+  push:
+    paths: ["**.zip"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: |
+          mkdir -p /tmp/proj
+          for z in *.zip; do unzip -q -o "$z" -d /tmp/proj; done
+          S=$(find /tmp/proj -name settings.gradle -not -path '*/node_modules/*' | head -1)
+          if [ -z "$S" ]; then echo "settings.gradle পাওয়া যায়নি"; exit 1; fi
+          echo "PROJ=$(dirname "$S")" >> $GITHUB_ENV
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Build
+        working-directory: ${{ env.PROJ }}
+        run: gradle assembleDebug --stacktrace
+
+      - name: Publish APK to Releases
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cp "$PROJ"/app/build/outputs/apk/debug/app-debug.apk REX-VIP.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest REX-VIP.apk --target ${{ github.sha }} --title "REX VIP (latest)" --notes "Build #${{ github.run_number }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: REX-VIP
+          path: ${{ env.PROJ }}/app/build/outputs/apk/debug/*.apk
