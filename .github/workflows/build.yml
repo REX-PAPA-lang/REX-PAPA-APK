@@ -1,7 +1,7 @@
 name: Build APK from ZIP
 on:
   push:
-    paths: ["**.zip"]
+    paths: ["*.zip"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -10,27 +10,72 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Unzip project
+      - name: Unzip newest project zip
         run: |
+          Z=$(git log -1 --name-only --diff-filter=AM --format= -- '*.zip' | head -1)
+          echo "Using: $Z"
+          if [ -z "$Z" ]; then echo "কোনো zip পাওয়া যায়নি"; exit 1; fi
           mkdir -p /tmp/proj
-          for z in *.zip; do unzip -q -o "$z" -d /tmp/proj; done
+          unzip -q -o "$Z" -d /tmp/proj
           S=$(find /tmp/proj -name settings.gradle -not -path '*/node_modules/*' | head -1)
           if [ -z "$S" ]; then echo "settings.gradle পাওয়া যায়নি"; exit 1; fi
           echo "PROJ=$(dirname "$S")" >> $GITHUB_ENV
+
+      - name: Set repo name in Config.kt
+        working-directory: ${{ env.PROJ }}
+        run: |
+          CFG=app/src/main/java/com/rexshadman/vipglory/Config.kt
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          REPO="${GITHUB_REPOSITORY##*/}"
+          sed -i "s|const val OWNER = \"[^\"]*\"|const val OWNER = \"$OWNER\"|" "$CFG"
+          sed -i "s|const val REPO = \"[^\"]*\"|const val REPO = \"$REPO\"|" "$CFG"
+          grep -n "OWNER\|REPO" "$CFG"
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
 
-      - name: Build
+      - name: Prepare signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/rex.jks"
+            echo "REX_KEYSTORE=$RUNNER_TEMP/rex.jks" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build APK
         working-directory: ${{ env.PROJ }}
-        run: gradle assembleDebug --stacktrace
+        env:
+          REX_STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          REX_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          REX_KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -o pipefail
+          gradle assembleDebug --stacktrace 2>&1 | tee build.log
+
+      - name: Show build errors in Summary
+        if: failure()
+        working-directory: ${{ env.PROJ }}
+        run: |
+          {
+            echo '### ❌ Build error'
+            echo '```'
+            grep -E "^e: |error:|What went wrong" -A4 build.log | head -80 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish APK to Releases
         continue-on-error: true
@@ -38,11 +83,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp "$PROJ"/app/build/outputs/apk/debug/app-debug.apk REX-VIP.apk
+          cp "$PROJ"/app/build/outputs/apk/debug/app-debug.apk REX-PAPA-VIP.apk
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest REX-VIP.apk --target ${{ github.sha }} --title "REX VIP (latest)" --notes "Build #${{ github.run_number }}"
+          gh release create latest REX-PAPA-VIP.apk --target main --title "REX PAPA VIP (latest)" --notes "Build #${{ github.run_number }}"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: REX-VIP
+          name: REX-PAPA-VIP
           path: ${{ env.PROJ }}/app/build/outputs/apk/debug/*.apk
