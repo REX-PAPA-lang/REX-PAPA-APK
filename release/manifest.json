@@ -1,17 +1,17 @@
 {
   "mode": "chain",
-  "counter": 3,
+  "counter": 4,
   "slots": [
     {
       "slot": 1,
-      "label": "GLORY",
-      "version": 3,
+      "label": "REX VIP OB56\/app.py",
+      "version": 4,
       "entry": "REX VIP OB56\/app.py",
-      "notes": "REX PAPA",
-      "file": "app-slot1-v3.zip",
-      "sha256": "1257ecc2ed991e3c5a10b62627eb11e1019e0ec39855c2c7c3a0c2cd6119999d",
-      "size": 161643,
-      "published": "2026-12-19 10:46"
+      "notes": "REX PAPA TOP",
+      "file": "app-slot1-v4.zip",
+      "sha256": "26c15b7fc00feb64a2675798da0b99b6f6af937235ae4f16f695577c7bca9302",
+      "size": 192416,
+      "published": "2026-12-19 14:45"
     }
   ]
 }
