@@ -1,17 +1,17 @@
 {
   "mode": "pick",
-  "counter": 4,
+  "counter": 5,
   "slots": [
     {
       "slot": 1,
-      "label": "REX VIP OB56\/app.py",
-      "version": 4,
-      "entry": "REX VIP OB56\/app.py",
-      "notes": "REX PAPA TOP",
-      "file": "app-slot1-v4.zip",
-      "sha256": "26c15b7fc00feb64a2675798da0b99b6f6af937235ae4f16f695577c7bca9302",
-      "size": 192416,
-      "published": "2026-12-19 14:45"
+      "label": "TCP",
+      "version": 5,
+      "entry": "REX PAPA TCP OB56\/main.py",
+      "notes": "TCP ADDED",
+      "file": "app-slot1-v5.zip",
+      "sha256": "8caa4f50398f9f5515fccf27fad991c1e456a153801371086d3ae7caa160bb90",
+      "size": 291750,
+      "published": "2026-12-20 17:27"
     }
   ]
 }
